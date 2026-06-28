@@ -1,19 +1,19 @@
-# Antigravity Full-Stack Verification App
+# Antigravity Full-Stack To-Do List Application
 
-A full-stack testing environment featuring **Flask** and **FastAPI** backends, a static backend-rendered dashboard, and a premium **React SPA** frontend (built with Vite + TypeScript/JS). This application is designed to demonstrate and verify end-to-end network connectivity, API operations (via Postman/curl), and direct IP address hits.
+A responsive, beautiful **To-Do List** application built with a **Flask backend** and a modern **React SPA frontend** (powered by Vite). The application supports direct IP hits, and standard verification options using Postman and curl scripts.
 
 ---
 
-## 🚀 Features
+## 🛠️ Features
 
-- **Dual-Backend Support**: Run either a **Flask** backend (port `5000`) or a **FastAPI** backend (port `8000`). Both backends expose equivalent REST endpoints:
-  - `GET /api/status`: System information, OS details, and server time.
-  - `GET /api/network`: Client connection IP and local server interfaces.
-  - `POST /api/echo`: Echoes back whatever JSON payload is sent.
-- **Diagnostics Dashboard**: Built-in HTML client served directly from `/` on both backends.
-- **Premium React App**: Sleek glassmorphic SPA that allows toggling backends, configuring custom IP targets (for direct IP hit testing), calling REST APIs, generating copyable curl checks, and viewing live execution logs.
-- **CORS Enabled**: Configured to allow frontend requests from local and network addresses.
-- **Direct IP Hit Support**: Backends and frontend dev servers are bound to `0.0.0.0` so you can connect using your machine's local IP address from other devices on the same network (e.g. mobile phones, tablet browsers).
+- **Flask Backend API**: Exposes restful APIs for task lifecycle management:
+  - `GET /api/todos`: Fetch current tasks.
+  - `POST /api/todos`: Insert a new task (`{"task": "String text"}`).
+  - `PUT /api/todos/<id>`: Toggle the checked/completed status.
+  - `DELETE /api/todos/<id>`: Delete the task from memory.
+- **Glassmorphic React Interface**: Beautiful, responsive layout featuring direct REST call triggers, connection status, network IP reports, diagnostic logs, and dynamic curl generators.
+- **Diagnostics Client**: Shared templates dashboard served at `/` directly by Flask.
+- **Direct IP Address Hits**: All servers bind to `0.0.0.0` so you can test them from any phone or device on the same local network using the server's local IP address.
 
 ---
 
@@ -23,69 +23,59 @@ A full-stack testing environment featuring **Flask** and **FastAPI** backends, a
 PMW_FullStack_app/
 │
 ├── backend/
-│   ├── app_flask.py          # Flask application
-│   ├── app_fastapi.py        # FastAPI application (Fixed for template loading)
-│   ├── requirements.txt      # Python dependencies (Flask, FastAPI, uvicorn, etc.)
+│   ├── app_flask.py          # Flask application with in-memory todo store
+│   ├── app_fastapi.py        # Alternative FastAPI backend (fully supported)
+│   ├── requirements.txt      # Python dependencies
 │   └── templates/
-│       └── index.html        # Diagnostic HTML dashboard served directly by backends
+│       └── index.html        # Interactive To-Do fallback HTML client
 │
-├── frontend/                 # Vite-based React SPA
+├── frontend/                 # React SPA
 │   ├── src/
-│   │   ├── App.jsx           # Main React dashboard layout
-│   │   ├── index.css         # Custom vanilla glassmorphism styling
+│   │   ├── App.jsx           # Main React component (dynamic state manager)
+│   │   ├── index.css         # Glassmorphism styling variables
 │   │   └── main.jsx
 │   └── package.json
 │
-├── run_flask.bat             # Startup script for Flask (Port 5000)
-├── run_fastapi.bat           # Startup script for FastAPI (Port 8000)
-├── run_react.bat             # Startup script for React Dev Server (Port 5173)
-├── test_curl.bat             # Verification script containing mock curl tests
-└── .gitignore                # Global git ignore configuration
+├── run_flask.bat             # Automates Flask setup and launches server
+├── run_fastapi.bat           # Starts FastAPI backend alternative
+├── run_react.bat             # Launches React dev server bound to 0.0.0.0
+├── test_curl.bat             # Automates curl verification for APIs
+└── .gitignore                # Global git ignores
 ```
 
 ---
 
-## ⚡ How to Run
+## 🚀 How to Run & Verify
 
-### 1. Run the Backend
-Choose one of the backends to run:
-* **Flask**: Double-click `run_flask.bat`
-* **FastAPI**: Double-click `run_fastapi.bat`
+### 1. Launch Backend Server
+Double-click **`run_flask.bat`** (or `run_fastapi.bat`). It will verify python, resolve requirements, and start listening on port `5000` (FastAPI: port `8000`).
 
-*The script will automatically check for python, install the required dependencies from `backend/requirements.txt`, and start the server.*
+### 2. Launch React Frontend
+* **Development Mode**: Double-click **`run_react.bat`** (launches on `http://localhost:5173`).
+* **Production Mode**: Run `npm run build` in the `frontend` folder. Then open `http://localhost:5000/react-app` in your browser.
 
-### 2. Run the React Frontend
-* **Development Mode**: Double-click `run_react.bat` (this starts the Vite dev server at `http://localhost:5173`).
-* **Production Mode**: To serve the React app directly from the Flask/FastAPI servers:
-  1. Open a terminal in `frontend/` and run:
-     ```bash
-     npm run build
-     ```
-  2. Navigate to `http://localhost:5000/react-app` (Flask) or `http://localhost:8000/react-app` (FastAPI).
-
----
-
-## 🔍 Verification Guide
-
-### 1. curl Check
-Double-click `test_curl.bat` or run the following commands in your command prompt:
+### 3. Verify via curl Command
+Run the test runner batch script:
 ```bash
-# Test GET status on Flask
-curl -i http://localhost:5000/api/status
+# Run automated API validation suite
+test_curl.bat
+```
+Alternatively, test individual endpoints:
+```bash
+# Get current todo list
+curl -i http://localhost:5000/api/todos
 
-# Test POST echo on FastAPI
-curl -i -X POST -H "Content-Type: application/json" -d "{\"hello\":\"world\"}" http://localhost:8000/api/echo
+# Add a todo task
+curl -i -X POST -H "Content-Type: application/json" -d "{\"task\":\"My task\"}" http://localhost:5000/api/todos
 ```
 
-### 2. Postman Check
-1. Open Postman.
-2. Send a `GET` request to `http://localhost:5000/api/status` or `http://localhost:8000/api/status`.
-3. Check the response body (JSON formatted) and headers (CORS headers enabled).
+### 4. Verify via Postman
+1. Create a `POST` request to `http://localhost:5000/api/todos`.
+2. Add JSON body: `{"task": "Postman verified task"}`.
+3. Send and check the returned `201 Created` status and payload.
 
-### 3. Direct IP Hit Check
-1. Run `ipconfig` in your command prompt to find your IPv4 Address (e.g. `192.168.1.15`).
-2. Open a browser on another device (like a phone connected to the same Wi-Fi).
-3. Navigate to:
-   - React Dev Server: `http://192.168.1.15:5173/`
-   - Flask Backend: `http://192.168.1.15:5000/`
-   - FastAPI Backend: `http://192.168.1.15:8000/`
+### 5. Verify Direct IP Hit
+1. Identify your local network IPv4 address using `ipconfig` (e.g. `192.168.1.15`).
+2. Hit the servers from another local device:
+   - React UI: `http://192.168.1.15:5173/`
+   - Flask API: `http://192.168.1.15:5000/api/todos`

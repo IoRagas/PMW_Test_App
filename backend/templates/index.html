@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Antigravity Full-Stack Test Dashboard</title>
+    <title>Antigravity Flask To-Do Console</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@
 
         header {
             text-align: center;
-            margin-bottom: 3rem;
+            margin-bottom: 2.5rem;
             max-width: 800px;
             width: 100%;
         }
@@ -87,7 +87,7 @@
             max-width: 1200px;
             width: 100%;
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1.2fr 0.8fr;
             gap: 2rem;
         }
 
@@ -122,7 +122,7 @@
         }
 
         .card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-2px);
             border-color: rgba(99, 102, 241, 0.25);
             box-shadow: 0 15px 35px -5px rgba(99, 102, 241, 0.1);
         }
@@ -156,22 +156,15 @@
             font-size: 0.95rem;
         }
 
-        .form-group {
-            margin-bottom: 1.25rem;
+        /* Todo Form & List */
+        .todo-input-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
         }
 
-        label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-main);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        input, textarea, select {
-            width: 100%;
+        input {
+            flex: 1;
             background: rgba(10, 15, 30, 0.6);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 8px;
@@ -182,26 +175,19 @@
             transition: all 0.2s;
         }
 
-        input:focus, textarea:focus, select:focus {
+        input:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
             background: rgba(10, 15, 30, 0.8);
         }
 
-        .btn-group {
-            display: flex;
-            gap: 1rem;
-            margin-top: 1.5rem;
-        }
-
         button {
-            flex: 1;
             background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
             color: #fff;
             border: none;
             border-radius: 8px;
-            padding: 0.85rem 1.5rem;
+            padding: 0.75rem 1.5rem;
             font-weight: 600;
             font-size: 0.95rem;
             cursor: pointer;
@@ -223,63 +209,93 @@
             transform: translateY(0);
         }
 
-        button.btn-secondary {
-            background: rgba(255, 255, 255, 0.08);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: none;
-        }
-
-        button.btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.15);
-            box-shadow: none;
-            border-color: rgba(255, 255, 255, 0.2);
-        }
-
-        .response-container {
-            margin-top: 1.5rem;
-            border-radius: 12px;
-            background: rgba(5, 8, 16, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            padding: 1.25rem;
-            position: relative;
-        }
-
-        .response-header {
+        .todo-list {
+            list-style: none;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.75rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
         }
 
-        .status-badge {
+        .todo-item {
+            background: rgba(5, 8, 16, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 0.85rem 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            transition: all 0.2s;
+        }
+
+        .todo-item:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(5, 8, 16, 0.8);
+        }
+
+        .todo-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .todo-checkbox.checked {
+            background: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        .todo-checkbox.checked::after {
+            content: '✓';
+            color: white;
             font-size: 0.75rem;
-            padding: 0.2rem 0.5rem;
-            border-radius: 4px;
             font-weight: bold;
         }
 
-        .status-success {
-            background: rgba(16, 185, 129, 0.15);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.3);
+        .todo-text {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            transition: all 0.2s;
         }
 
-        .status-error {
-            background: rgba(244, 63, 94, 0.15);
-            color: #fb7185;
-            border: 1px solid rgba(244, 63, 94, 0.3);
+        .todo-text.completed {
+            text-decoration: line-through;
+            color: var(--text-muted);
         }
 
-        pre {
-            font-family: 'Space Grotesk', monospace;
-            font-size: 0.85rem;
-            overflow-x: auto;
-            color: #34d399;
-            max-height: 250px;
-            white-space: pre-wrap;
+        .delete-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+            box-shadow: none;
+        }
+
+        .delete-btn:hover {
+            color: var(--accent);
+            background: rgba(244, 63, 94, 0.1);
+            transform: scale(1.1);
+            box-shadow: none;
         }
 
         .info-row {
@@ -345,116 +361,71 @@
             font-size: 0.85rem;
             text-align: center;
         }
-
-        .tab-btn {
-            background: transparent;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-muted);
-            box-shadow: none;
-            padding: 0.5rem 1rem;
-            border-radius: 6px;
-            font-size: 0.85rem;
-        }
-
-        .tab-btn.active {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
-        }
-
-        .server-type-badge {
-            background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);
-            border: 1px solid #c084fc;
-            color: #e9d5ff;
-        }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>Antigravity Test Console</h1>
-        <p class="subtitle">Direct API Testing & Debugging Hub</p>
-        <span class="badge server-type-badge" id="backend-type">Backend: Flask (Port 5000)</span>
+        <h1>Flask To-Do Console</h1>
+        <p class="subtitle">Direct Backend-Rendered To-Do Client & Diagnostics</p>
+        <span class="badge" id="backend-type">Backend: Flask (Port 5000)</span>
     </header>
 
     <div class="container">
         
-        <!-- API Client Card -->
+        <!-- To Do List Card -->
         <div class="card">
-            <h2><div class="icon-dot"></div>Interactive Client</h2>
-            <p>Send standard requests to the backend server to inspect response headers and contents.</p>
+            <h2><div class="icon-dot"></div>To-Do List</h2>
+            <p>Manage to-do tasks dynamically using the Flask back-end database.</p>
             
-            <div class="form-group">
-                <label for="endpoint-select">Endpoint</label>
-                <select id="endpoint-select" onchange="handleEndpointChange()">
-                    <option value="status">GET /api/status - System Health Check</option>
-                    <option value="network">GET /api/network - Connection Details</option>
-                    <option value="echo">POST /api/echo - Echo Payload</option>
-                </select>
+            <div class="todo-input-group">
+                <input type="text" id="todo-input" placeholder="Add a new task..." onkeypress="handleKeyPress(event)" />
+                <button onclick="addTodo()">Add Task</button>
             </div>
 
-            <div id="post-body-group" class="form-group" style="display: none;">
-                <label for="post-body">POST JSON Body</label>
-                <textarea id="post-body" rows="4">{\n  "message": "Hello from the Antigravity Dashboard!",\n  "timestamp": 123456789\n}</textarea>
-            </div>
-
-            <div class="btn-group">
-                <button id="send-btn" onclick="sendRequest()">Send Request</button>
-            </div>
-
-            <div class="response-container">
-                <div class="response-header">
-                    <span style="font-weight: 600; font-size: 0.85rem;">RESPONSE</span>
-                    <span id="response-status" class="status-badge status-success">No Request Sent</span>
+            <ul class="todo-list" id="todo-list">
+                <!-- Dynamic To-Dos will load here -->
+                <div style="text-align: center; padding: 2rem; color: var(--text-muted);" id="loading-todos">
+                    Loading tasks from backend...
                 </div>
-                <pre id="response-output">{
-  "status": "idle",
-  "message": "Click 'Send Request' to query the API"
-}</pre>
-            </div>
+            </ul>
         </div>
 
-        <!-- CLI & External Tools Card -->
+        <!-- CLI & Diagnostics Card -->
         <div class="card">
-            <h2><div class="icon-dot secondary"></div>Diagnostics & Testing Checks</h2>
+            <h2><div class="icon-dot secondary"></div>Diagnostics & API Testing</h2>
             
             <div class="info-row">
                 <span class="info-label">Request Protocol</span>
-                <span class="info-value" id="info-protocol">HTTP/1.1</span>
+                <span class="info-value">HTTP/1.1</span>
             </div>
             <div class="info-row">
                 <span class="info-label">Client IP (Direct Hit)</span>
                 <span class="info-value" id="info-client-ip">Loading...</span>
             </div>
             <div class="info-row">
-                <span class="info-label">Local Host Address</span>
+                <span class="info-label">Server Local Host</span>
                 <span class="info-value" id="info-server-host">Loading...</span>
             </div>
 
-            <h3 style="font-size: 1rem; margin-top: 1.5rem; margin-bottom: 0.5rem; font-family: 'Space Grotesk', sans-serif;">curl Checks</h3>
-            <p>Run these commands in your terminal or Command Prompt to test the endpoints directly:</p>
+            <h3 style="font-size: 1rem; margin-top: 1.5rem; margin-bottom: 0.5rem; font-family: 'Space Grotesk', sans-serif;">curl API Operations</h3>
+            <p>Test To-Do list operations directly from your terminal using these commands:</p>
 
             <div class="form-group">
-                <label>Test GET Status</label>
+                <label>Get All Todos (GET)</label>
                 <div class="code-block">
-                    <button class="copy-btn" onclick="copyCode('curl-status')">Copy</button>
-                    <span id="curl-status">curl -i http://localhost:5000/api/status</span>
+                    <button class="copy-btn" onclick="copyCode('curl-get')">Copy</button>
+                    <span id="curl-get">curl -i http://localhost:5000/api/todos</span>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Test POST Echo</label>
+                <label>Create New Todo (POST)</label>
                 <div class="code-block">
-                    <button class="copy-btn" onclick="copyCode('curl-echo')">Copy</button>
-                    <span id="curl-echo">curl -i -X POST -H "Content-Type: application/json" -d "{\"test\":\"ok\"}" http://localhost:5000/api/echo</span>
+                    <button class="copy-btn" onclick="copyCode('curl-post')">Copy</button>
+                    <span id="curl-post">curl -i -X POST -H "Content-Type: application/json" -d "{\"task\":\"New Curl Task\"}" http://localhost:5000/api/todos</span>
                 </div>
             </div>
-
-            <h3 style="font-size: 1rem; margin-top: 1.5rem; margin-bottom: 0.5rem; font-family: 'Space Grotesk', sans-serif;">Postman Checks</h3>
-            <p>1. Open Postman. Create a new collection.<br>
-            2. Import or create a request with URL: <code style="font-family: monospace; color:#fb7185;" id="postman-example-url">http://127.0.0.1:5000/api/status</code><br>
-            3. Set request type to <code style="color: #34d399; font-weight: bold;">GET</code> or <code style="color: #6366f1; font-weight: bold;">POST</code> and check the headers.</p>
         </div>
 
     </div>
@@ -464,114 +435,121 @@
     </footer>
 
     <script>
-        // Auto-detect current port and set appropriate labels
-        const currentPort = window.location.port || '80';
+        const currentPort = window.location.port || '5000';
         const currentHost = window.location.hostname;
-        const isFastAPI = currentPort === '8000';
-        
-        const badge = document.getElementById('backend-type');
-        if (isFastAPI) {
-            badge.innerText = "Backend: FastAPI (Port 8000)";
-            badge.style.background = "linear-gradient(135deg, #022c22 0%, #064e3b 100%)";
-            badge.style.borderColor = "#34d399";
-            badge.style.color = "#a7f3d0";
-        } else {
-            badge.innerText = `Backend: Flask (Port ${currentPort})`;
-        }
-
-        // Setup curl command templates based on loaded port and host
         const portStr = currentPort ? `:${currentPort}` : '';
         const hostUrl = `http://${currentHost}${portStr}`;
-        document.getElementById('curl-status').innerText = `curl -i ${hostUrl}/api/status`;
-        document.getElementById('curl-echo').innerText = `curl -i -X POST -H "Content-Type: application/json" -d "{\\"test\\":\\"ok\\"}" ${hostUrl}/api/echo`;
-        document.getElementById('postman-example-url').innerText = `${hostUrl}/api/status`;
+
+        document.getElementById('backend-type').innerText = `Backend: Flask (Port ${currentPort})`;
+        document.getElementById('curl-get').innerText = `curl -i ${hostUrl}/api/todos`;
+        document.getElementById('curl-post').innerText = `curl -i -X POST -H "Content-Type: application/json" -d "{\\"task\\":\\"New Curl Task\\"}" ${hostUrl}/api/todos`;
         document.getElementById('info-server-host').innerText = `${currentHost}${portStr}`;
 
-        // Initialize connection details on load
-        fetch('/api/network')
-            .then(res => res.json())
-            .then(data => {
-                document.getElementById('info-client-ip').innerText = data.client_ip;
-                // If backend returns list of IPs, let's update curl instructions to use real IP!
-                if (data.server_ips && data.server_ips.length > 0) {
-                    const localIp = data.server_ips[0];
-                    const ipHostUrl = `http://${localIp}${portStr}`;
-                    document.getElementById('info-server-host').innerText = `${currentHost} (${localIp})`;
-                }
-            })
-            .catch(() => {
-                document.getElementById('info-client-ip').innerText = '127.0.0.1';
-            });
+        // Initialize and load todos
+        loadNetworkInfo();
+        loadTodos();
 
-        function handleEndpointChange() {
-            const select = document.getElementById('endpoint-select');
-            const postBodyGroup = document.getElementById('post-body-group');
-            if (select.value === 'echo') {
-                postBodyGroup.style.display = 'block';
-            } else {
-                postBodyGroup.style.display = 'none';
+        function loadNetworkInfo() {
+            fetch('/api/network')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('info-client-ip').innerText = data.client_ip;
+                    if (data.server_ips && data.server_ips.length > 0) {
+                        const localIp = data.server_ips[0];
+                        document.getElementById('info-server-host').innerText = `${currentHost} (${localIp})`;
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('info-client-ip').innerText = '127.0.0.1';
+                });
+        }
+
+        function loadTodos() {
+            const listEl = document.getElementById('todo-list');
+            
+            fetch('/api/todos')
+                .then(res => res.json())
+                .then(data => {
+                    listEl.innerHTML = '';
+                    if (data.length === 0) {
+                        listEl.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-muted);">No tasks found. Add a task to get started!</div>';
+                        return;
+                    }
+                    data.forEach(todo => {
+                        listEl.appendChild(createTodoItemElement(todo));
+                    });
+                })
+                .catch(err => {
+                    listEl.innerHTML = `<div style="text-align: center; padding: 2rem; color: var(--accent);">Error connecting to API: ${err.message}</div>`;
+                });
+        }
+
+        function createTodoItemElement(todo) {
+            const li = document.createElement('li');
+            li.className = 'todo-item';
+            li.id = `todo-${todo.id}`;
+            
+            li.innerHTML = `
+                <div class="todo-left" onclick="toggleTodo(${todo.id})">
+                    <div class="todo-checkbox ${todo.completed ? 'checked' : ''}"></div>
+                    <span class="todo-text ${todo.completed ? 'completed' : ''}">${escapeHtml(todo.task)}</span>
+                </div>
+                <button class="delete-btn" onclick="deleteTodo(${todo.id})">✖</button>
+            `;
+            return li;
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                addTodo();
             }
         }
 
-        function sendRequest() {
-            const select = document.getElementById('endpoint-select');
-            const output = document.getElementById('response-output');
-            const statusBadge = document.getElementById('response-status');
-            const btn = document.getElementById('send-btn');
-            
-            btn.innerText = "Sending...";
-            btn.disabled = true;
+        function addTodo() {
+            const input = document.getElementById('todo-input');
+            const task = input.value.trim();
+            if (!task) return;
 
-            let url = '/api/status';
-            let options = { method: 'GET' };
+            fetch('/api/todos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ task })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to create task');
+                return res.json();
+            })
+            .then(() => {
+                input.value = '';
+                loadTodos();
+            })
+            .catch(err => alert(err.message));
+        }
 
-            if (select.value === 'network') {
-                url = '/api/network';
-            } else if (select.value === 'echo') {
-                url = '/api/echo';
-                const bodyText = document.getElementById('post-body').value;
-                try {
-                    // Validate JSON
-                    JSON.parse(bodyText);
-                } catch(e) {
-                    output.innerText = "Error: Invalid JSON body!";
-                    statusBadge.innerText = "Client Error";
-                    statusBadge.className = "status-badge status-error";
-                    btn.innerText = "Send Request";
-                    btn.disabled = false;
-                    return;
-                }
-                options = {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: bodyText
-                };
-            }
+        function toggleTodo(id) {
+            fetch(`/api/todos/${id}`, {
+                method: 'PUT'
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to toggle status');
+                loadTodos();
+            })
+            .catch(err => alert(err.message));
+        }
 
-            fetch(url, options)
-                .then(async (res) => {
-                    const statusText = `${res.status} ${res.statusText}`;
-                    statusBadge.innerText = statusText;
-                    if (res.ok) {
-                        statusBadge.className = "status-badge status-success";
-                    } else {
-                        statusBadge.className = "status-badge status-error";
-                    }
-                    
-                    const data = await res.json();
-                    output.innerText = JSON.stringify(data, null, 2);
-                })
-                .catch(err => {
-                    statusBadge.innerText = "Network Error";
-                    statusBadge.className = "status-badge status-error";
-                    output.innerText = err.toString();
-                })
-                .finally(() => {
-                    btn.innerText = "Send Request";
-                    btn.disabled = false;
-                });
+        function deleteTodo(id) {
+            fetch(`/api/todos/${id}`, {
+                method: 'DELETE'
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to delete task');
+                loadTodos();
+            })
+            .catch(err => alert(err.message));
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
         function copyCode(id) {

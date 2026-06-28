@@ -1,30 +1,27 @@
 @echo off
 echo ===================================================
-echo   Antigravity Curl API Verification Tool
+echo   Flask To-Do API Verification Tool
 echo ===================================================
 echo.
-echo [1] Checking FLASK Backend (Port 5000)
-echo Hitting GET /api/status...
-curl -i http://localhost:5000/api/status
-echo.
-echo Hitting GET /api/network...
-curl -i http://localhost:5000/api/network
-echo.
-echo Hitting POST /api/echo...
-curl -i -X POST -H "Content-Type: application/json" -d "{\"test_source\":\"curl_check\",\"framework\":\"Flask\"}" http://localhost:5000/api/echo
+echo [1] Hitting GET /api/todos (Fetch all tasks)...
+curl.exe -i http://localhost:5000/api/todos
 echo.
 echo ---------------------------------------------------
+echo [2] Hitting POST /api/todos (Create new task)...
+curl.exe -i -X POST -H "Content-Type: application/json" -d "{\"task\":\"Verify APIs via mock curl execution\"}" http://localhost:5000/api/todos
 echo.
-echo [2] Checking FASTAPI Backend (Port 8000)
-echo Hitting GET /api/status...
-curl -i http://localhost:8000/api/status
+echo ---------------------------------------------------
+echo [3] Hitting GET /api/todos again (Check task was created)...
+curl.exe -i http://localhost:5000/api/todos
 echo.
-echo Hitting GET /api/network...
-curl -i http://localhost:8000/api/network
+echo ---------------------------------------------------
+echo [4] Hitting PUT /api/todos/4 (Toggle completion of item 4)...
+curl.exe -i -X PUT http://localhost:5000/api/todos/4
 echo.
-echo Hitting POST /api/echo...
-curl -i -X POST -H "Content-Type: application/json" -d "{\"test_source\":\"curl_check\",\"framework\":\"FastAPI\"}" http://localhost:8000/api/echo
+echo ---------------------------------------------------
+echo [5] Hitting DELETE /api/todos/4 (Delete item 4)...
+curl.exe -i -X DELETE http://localhost:5000/api/todos/4
 echo.
 echo ===================================================
-echo Check complete. Press any key to exit.
+echo Verification completed. Press any key to exit.
 pause

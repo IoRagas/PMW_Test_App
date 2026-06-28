@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-app = FastAPI(title="Antigravity Test App (FastAPI)")
+app = FastAPI(title="Antigravity To-Do App (FastAPI)")
 
 # CORS middleware config for React frontend dev server
 app.add_middleware(
@@ -23,6 +23,14 @@ app.add_middleware(
 
 # Set up templates
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), "templates"))
+
+# In-memory database of todos
+todos = [
+    {"id": 1, "task": "Learn FastAPI backend APIs", "completed": True},
+    {"id": 2, "task": "Check endpoints with Postman and curl", "completed": False},
+    {"id": 3, "task": "Verify direct IP hit from mobile/tablet", "completed": False}
+]
+todo_id_counter = 4
 
 # Helper to find local server IP addresses
 def get_server_ips():
@@ -52,7 +60,6 @@ def get_server_ips():
 FRONTEND_DIST_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "dist"))
 
 if os.path.exists(FRONTEND_DIST_DIR) and os.path.exists(os.path.join(FRONTEND_DIST_DIR, "assets")):
-    # Mount the assets directory for the React application
     app.mount("/assets", StaticFiles(directory=os.path.join(FRONTEND_DIST_DIR, "assets")), name="assets")
 
 @app.get("/", response_class=HTMLResponse)
@@ -73,12 +80,62 @@ async def serve_react(request: Request, path_name: str = ""):
             "error": "React app build not found. Please run 'npm run build' in the frontend directory."
         }
 
-# API Schema for POST Echo
-class EchoPayload(BaseModel):
-    # Flexible container for any JSON payload
-    class Config:
-        extra = 'allow'
+# API Schemas
+class CreateTodoRequest(BaseModel):
+    task: str
 
+class UpdateTodoRequest(BaseModel):
+    task: str = None
+    completed: bool = None
+
+# To-Do API Endpoints
+@app.get("/api/todos")
+async def get_todos():
+    return todos
+
+@app.post("/api/todos", status_code=201)
+async def create_todo(payload: CreateTodoRequest):
+    global todo_id_counter
+    if not payload.task or not payload.task.strip():
+        raise HTTPException(status_code=400, detail="Task must be a non-empty string")
+        
+    new_todo = {
+        "id": todo_id_counter,
+        "task": payload.task.strip(),
+        "completed": False
+    }
+    todos.append(new_todo)
+    todo_id_counter += 1
+    return new_todo
+
+@app.put("/api/todos/{todo_id}")
+async def toggle_todo(todo_id: int, payload: UpdateTodoRequest = None):
+    todo = next((t for t in todos if t["id"] == todo_id), None)
+    if not todo:
+        raise HTTPException(status_code=404, detail="Todo not found")
+        
+    if payload:
+        if payload.completed is not None:
+            todo["completed"] = payload.completed
+        if payload.task is not None and payload.task.strip():
+            todo["task"] = payload.task.strip()
+    else:
+        # Toggle fallback
+        todo["completed"] = not todo["completed"]
+        
+    return todo
+
+@app.delete("/api/todos/{todo_id}")
+async def delete_todo(todo_id: int):
+    global todos
+    todo = next((t for t in todos if t["id"] == todo_id), None)
+    if not todo:
+        raise HTTPException(status_code=404, detail="Todo not found")
+        
+    todos = [t for t in todos if t["id"] != todo_id]
+    return {"result": "success", "message": f"Todo with id {todo_id} deleted."}
+
+# Diagnostics API Endpoints
 @app.get("/api/status")
 async def get_status():
     return {
@@ -87,22 +144,12 @@ async def get_status():
         "time": datetime.datetime.now().isoformat(),
         "os": f"{platform.system()} {platform.release()}",
         "python_version": platform.python_version(),
-        "message": "Greetings from the FastAPI backend!"
-    }
-
-@app.post("/api/echo")
-async def post_echo(payload: dict):
-    return {
-        "status": "echoed",
-        "timestamp_received": datetime.datetime.now().isoformat(),
-        "payload": payload
+        "message": "Greetings from the FastAPI To-Do List backend!"
     }
 
 @app.get("/api/network")
 async def get_network(request: Request):
-    # Determine requesting IP
     client_ip = request.client.host if request.client else "unknown"
-    # Check for forward headers
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
         client_ip = forwarded.split(",")[0].strip()
@@ -115,7 +162,7 @@ async def get_network(request: Request):
 
 if __name__ == '__main__':
     port = 8000
-    print(f"Starting FastAPI server on port {port}...")
+    print(f"Starting FastAPI To-Do Server on port {port}...")
     print("Local IPs where backend is accessible:")
     for ip in get_server_ips():
         print(f"  http://{ip}:{port}/")

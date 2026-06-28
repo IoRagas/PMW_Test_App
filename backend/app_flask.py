@@ -8,6 +8,14 @@ from flask_cors import CORS
 app = Flask(__name__, template_folder='templates')
 CORS(app)  # Enable CORS for development
 
+# In-memory database of todos
+todos = [
+    {"id": 1, "task": "Learn Flask backend APIs", "completed": True},
+    {"id": 2, "task": "Check endpoints with Postman and curl", "completed": False},
+    {"id": 3, "task": "Verify direct IP hit from mobile/tablet", "completed": False}
+]
+todo_id_counter = 4
+
 # Helper to find local server IP addresses
 def get_server_ips():
     ips = ["127.0.0.1"]
@@ -37,8 +45,6 @@ FRONTEND_DIST_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."
 
 @app.route('/')
 def home():
-    # If React app is built, check if we should serve it or the backend console
-    # By default, we serve the backend diagnostics console
     return render_template('index.html')
 
 # React App route (serves the React build if present)
@@ -54,7 +60,62 @@ def serve_react(path=None):
             "error": "React app build not found. Please run 'npm run build' in the frontend directory."
         }), 404
 
-# API Endpoints
+# To-Do API Endpoints
+@app.route('/api/todos', methods=['GET'])
+def get_todos():
+    return jsonify(todos)
+
+@app.route('/api/todos', methods=['POST'])
+def create_todo():
+    global todo_id_counter
+    if not request.is_json:
+        return jsonify({"error": "Request must be JSON"}), 400
+    
+    data = request.get_json()
+    task = data.get("task")
+    if not task or not isinstance(task, str) or not task.strip():
+        return jsonify({"error": "Task must be a non-empty string"}), 400
+        
+    new_todo = {
+        "id": todo_id_counter,
+        "task": task.strip(),
+        "completed": False
+    }
+    todos.append(new_todo)
+    todo_id_counter += 1
+    return jsonify(new_todo), 201
+
+@app.route('/api/todos/<int:todo_id>', methods=['PUT'])
+def toggle_todo(todo_id):
+    # Find the todo
+    todo = next((t for t in todos if t["id"] == todo_id), None)
+    if not todo:
+        return jsonify({"error": "Todo not found"}), 404
+        
+    # Toggle completed status (or set specifically if JSON body specifies it)
+    if request.is_json:
+        data = request.get_json()
+        if "completed" in data:
+            todo["completed"] = bool(data["completed"])
+        if "task" in data and isinstance(data["task"], str) and data["task"].strip():
+            todo["task"] = data["task"].strip()
+    else:
+        # Default fallback toggle behavior
+        todo["completed"] = not todo["completed"]
+        
+    return jsonify(todo)
+
+@app.route('/api/todos/<int:todo_id>', methods=['DELETE'])
+def delete_todo(todo_id):
+    global todos
+    todo = next((t for t in todos if t["id"] == todo_id), None)
+    if not todo:
+        return jsonify({"error": "Todo not found"}), 404
+        
+    todos = [t for t in todos if t["id"] != todo_id]
+    return jsonify({"result": "success", "message": f"Todo with id {todo_id} deleted."})
+
+# Diagnostics & Metadata API Endpoints
 @app.route('/api/status', methods=['GET'])
 def get_status():
     return jsonify({
@@ -63,26 +124,12 @@ def get_status():
         "time": datetime.datetime.now().isoformat(),
         "os": platform.system() + " " + platform.release(),
         "python_version": platform.python_version(),
-        "message": "Greetings from the Flask backend!"
-    })
-
-@app.route('/api/echo', methods=['POST'])
-def post_echo():
-    if not request.is_json:
-        return jsonify({"error": "Request must be JSON"}), 400
-    
-    data = request.get_json()
-    return jsonify({
-        "status": "echoed",
-        "timestamp_received": datetime.datetime.now().isoformat(),
-        "payload": data
+        "message": "Greetings from the Flask To-Do List backend!"
     })
 
 @app.route('/api/network', methods=['GET'])
 def get_network():
-    # Determine the IP used by the client to make this request
     client_ip = request.remote_addr
-    # For requests behind local reverse proxies, check headers
     if request.headers.getlist("X-Forwarded-For"):
         client_ip = request.headers.getlist("X-Forwarded-For")[0]
         
@@ -93,9 +140,8 @@ def get_network():
     })
 
 if __name__ == '__main__':
-    # Bind to 0.0.0.0 to support direct IP hits on port 5000
     port = 5000
-    print(f"Starting Flask server on port {port}...")
+    print(f"Starting Flask To-Do Server on port {port}...")
     print("Local IPs where backend is accessible:")
     for ip in get_server_ips():
         print(f"  http://{ip}:{port}/")
