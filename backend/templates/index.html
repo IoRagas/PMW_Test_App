@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Full-Stack Test Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(20, 30, 55, 0.45);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --secondary: #10b981;
+            --secondary-glow: rgba(16, 185, 129, 0.5);
+            --accent: #f43f5e;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --glow-color: rgba(99, 102, 241, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 30%, #818cf8 70%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.03em;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 1rem;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0.7;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(99, 102, 241, 0.25);
+            box-shadow: 0 15px 35px -5px rgba(99, 102, 241, 0.1);
+        }
+
+        h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .icon-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .icon-dot.secondary {
+            background-color: var(--secondary);
+            box-shadow: 0 0 10px var(--secondary-glow);
+        }
+
+        p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            background: rgba(10, 15, 30, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            background: rgba(10, 15, 30, 0.8);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.85rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+            filter: brightness(1.1);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+        }
+
+        button.btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: none;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .response-container {
+            margin-top: 1.5rem;
+            border-radius: 12px;
+            background: rgba(5, 8, 16, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1.25rem;
+            position: relative;
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-error {
+            background: rgba(244, 63, 94, 0.15);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        pre {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            color: #34d399;
+            max-height: 250px;
+            white-space: pre-wrap;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.65rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-family: 'Space Grotesk', monospace;
+            color: #fff;
+        }
+
+        .code-block {
+            background: rgba(5, 8, 16, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-family: 'Space Grotesk', monospace;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            position: relative;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            width: auto;
+            box-shadow: none;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            transform: none;
+            box-shadow: none;
+        }
+
+        footer {
+            margin-top: 4rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            box-shadow: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+
+        .server-type-badge {
+            background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);
+            border: 1px solid #c084fc;
+            color: #e9d5ff;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Antigravity Test Console</h1>
+        <p class="subtitle">Direct API Testing & Debugging Hub</p>
+        <span class="badge server-type-badge" id="backend-type">Backend: Flask (Port 5000)</span>
+    </header>
+
+    <div class="container">
+        
+        <!-- API Client Card -->
+        <div class="card">
+            <h2><div class="icon-dot"></div>Interactive Client</h2>
+            <p>Send standard requests to the backend server to inspect response headers and contents.</p>
+            
+            <div class="form-group">
+                <label for="endpoint-select">Endpoint</label>
+                <select id="endpoint-select" onchange="handleEndpointChange()">
+                    <option value="status">GET /api/status - System Health Check</option>
+                    <option value="network">GET /api/network - Connection Details</option>
+                    <option value="echo">POST /api/echo - Echo Payload</option>
+                </select>
+            </div>
+
+            <div id="post-body-group" class="form-group" style="display: none;">
+                <label for="post-body">POST JSON Body</label>
+                <textarea id="post-body" rows="4">{\n  "message": "Hello from the Antigravity Dashboard!",\n  "timestamp": 123456789\n}</textarea>
+            </div>
+
+            <div class="btn-group">
+                <button id="send-btn" onclick="sendRequest()">Send Request</button>
+            </div>
+
+            <div class="response-container">
+                <div class="response-header">
+                    <span style="font-weight: 600; font-size: 0.85rem;">RESPONSE</span>
+                    <span id="response-status" class="status-badge status-success">No Request Sent</span>
+                </div>
+                <pre id="response-output">{
+  "status": "idle",
+  "message": "Click 'Send Request' to query the API"
+}</pre>
+            </div>
+        </div>
+
+        <!-- CLI & External Tools Card -->
+        <div class="card">
+            <h2><div class="icon-dot secondary"></div>Diagnostics & Testing Checks</h2>
+            
+            <div class="info-row">
+                <span class="info-label">Request Protocol</span>
+                <span class="info-value" id="info-protocol">HTTP/1.1</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Client IP (Direct Hit)</span>
+                <span class="info-value" id="info-client-ip">Loading...</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Local Host Address</span>
+                <span class="info-value" id="info-server-host">Loading...</span>
+            </div>
+
+            <h3 style="font-size: 1rem; margin-top: 1.5rem; margin-bottom: 0.5rem; font-family: 'Space Grotesk', sans-serif;">curl Checks</h3>
+            <p>Run these commands in your terminal or Command Prompt to test the endpoints directly:</p>
+
+            <div class="form-group">
+                <label>Test GET Status</label>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode('curl-status')">Copy</button>
+                    <span id="curl-status">curl -i http://localhost:5000/api/status</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Test POST Echo</label>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode('curl-echo')">Copy</button>
+                    <span id="curl-echo">curl -i -X POST -H "Content-Type: application/json" -d "{\"test\":\"ok\"}" http://localhost:5000/api/echo</span>
+                </div>
+            </div>
+
+            <h3 style="font-size: 1rem; margin-top: 1.5rem; margin-bottom: 0.5rem; font-family: 'Space Grotesk', sans-serif;">Postman Checks</h3>
+            <p>1. Open Postman. Create a new collection.<br>
+            2. Import or create a request with URL: <code style="font-family: monospace; color:#fb7185;" id="postman-example-url">http://127.0.0.1:5000/api/status</code><br>
+            3. Set request type to <code style="color: #34d399; font-weight: bold;">GET</code> or <code style="color: #6366f1; font-weight: bold;">POST</code> and check the headers.</p>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Built with ❤️ by Antigravity AI | Google DeepMind</p>
+    </footer>
+
+    <script>
+        // Auto-detect current port and set appropriate labels
+        const currentPort = window.location.port || '80';
+        const currentHost = window.location.hostname;
+        const isFastAPI = currentPort === '8000';
+        
+        const badge = document.getElementById('backend-type');
+        if (isFastAPI) {
+            badge.innerText = "Backend: FastAPI (Port 8000)";
+            badge.style.background = "linear-gradient(135deg, #022c22 0%, #064e3b 100%)";
+            badge.style.borderColor = "#34d399";
+            badge.style.color = "#a7f3d0";
+        } else {
+            badge.innerText = `Backend: Flask (Port ${currentPort})`;
+        }
+
+        // Setup curl command templates based on loaded port and host
+        const portStr = currentPort ? `:${currentPort}` : '';
+        const hostUrl = `http://${currentHost}${portStr}`;
+        document.getElementById('curl-status').innerText = `curl -i ${hostUrl}/api/status`;
+        document.getElementById('curl-echo').innerText = `curl -i -X POST -H "Content-Type: application/json" -d "{\\"test\\":\\"ok\\"}" ${hostUrl}/api/echo`;
+        document.getElementById('postman-example-url').innerText = `${hostUrl}/api/status`;
+        document.getElementById('info-server-host').innerText = `${currentHost}${portStr}`;
+
+        // Initialize connection details on load
+        fetch('/api/network')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('info-client-ip').innerText = data.client_ip;
+                // If backend returns list of IPs, let's update curl instructions to use real IP!
+                if (data.server_ips && data.server_ips.length > 0) {
+                    const localIp = data.server_ips[0];
+                    const ipHostUrl = `http://${localIp}${portStr}`;
+                    document.getElementById('info-server-host').innerText = `${currentHost} (${localIp})`;
+                }
+            })
+            .catch(() => {
+                document.getElementById('info-client-ip').innerText = '127.0.0.1';
+            });
+
+        function handleEndpointChange() {
+            const select = document.getElementById('endpoint-select');
+            const postBodyGroup = document.getElementById('post-body-group');
+            if (select.value === 'echo') {
+                postBodyGroup.style.display = 'block';
+            } else {
+                postBodyGroup.style.display = 'none';
+            }
+        }
+
+        function sendRequest() {
+            const select = document.getElementById('endpoint-select');
+            const output = document.getElementById('response-output');
+            const statusBadge = document.getElementById('response-status');
+            const btn = document.getElementById('send-btn');
+            
+            btn.innerText = "Sending...";
+            btn.disabled = true;
+
+            let url = '/api/status';
+            let options = { method: 'GET' };
+
+            if (select.value === 'network') {
+                url = '/api/network';
+            } else if (select.value === 'echo') {
+                url = '/api/echo';
+                const bodyText = document.getElementById('post-body').value;
+                try {
+                    // Validate JSON
+                    JSON.parse(bodyText);
+                } catch(e) {
+                    output.innerText = "Error: Invalid JSON body!";
+                    statusBadge.innerText = "Client Error";
+                    statusBadge.className = "status-badge status-error";
+                    btn.innerText = "Send Request";
+                    btn.disabled = false;
+                    return;
+                }
+                options = {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: bodyText
+                };
+            }
+
+            fetch(url, options)
+                .then(async (res) => {
+                    const statusText = `${res.status} ${res.statusText}`;
+                    statusBadge.innerText = statusText;
+                    if (res.ok) {
+                        statusBadge.className = "status-badge status-success";
+                    } else {
+                        statusBadge.className = "status-badge status-error";
+                    }
+                    
+                    const data = await res.json();
+                    output.innerText = JSON.stringify(data, null, 2);
+                })
+                .catch(err => {
+                    statusBadge.innerText = "Network Error";
+                    statusBadge.className = "status-badge status-error";
+                    output.innerText = err.toString();
+                })
+                .finally(() => {
+                    btn.innerText = "Send Request";
+                    btn.disabled = false;
+                });
+        }
+
+        function copyCode(id) {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            }).catch(err => {
+                console.error('Could not copy text: ', err);
+            });
+        }
+    </script>
+</body>
+</html>
