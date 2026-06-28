@@ -22,7 +22,7 @@ app.add_middleware(
 )
 
 # Set up templates
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), "templates"))
 
 # Helper to find local server IP addresses
 def get_server_ips():
@@ -57,7 +57,7 @@ if os.path.exists(FRONTEND_DIST_DIR) and os.path.exists(os.path.join(FRONTEND_DI
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="index.html")
 
 # React App route (serves the React build if present)
 @app.get("/react-app")
